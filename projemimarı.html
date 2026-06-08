@@ -36,7 +36,6 @@
     padding: 40px 20px;
   }
 
-  /* Header */
   header {
     text-align: center;
     margin-bottom: 40px;
@@ -66,7 +65,6 @@
     font-size: 14px;
   }
 
-  /* Cards */
   .card {
     background: var(--surface);
     border: 1px solid var(--border);
@@ -102,7 +100,6 @@
     margin-left: auto;
   }
 
-  /* Controls */
   .controls-row {
     display: flex;
     gap: 16px;
@@ -142,7 +139,7 @@
     border-color: var(--accent);
   }
 
-  /* Buttons */
+
   .btn {
     font-family: sans-serif;
     font-size: 13px;
@@ -172,7 +169,6 @@
   .btn-sm { padding: 6px 12px; font-size: 12px; }
   .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
 
-  /* Bits */
   .bit-section {
     margin: 20px 0;
     padding: 16px;
@@ -220,7 +216,6 @@
   .bit.parity { background: #eff6ff; border-color: #93c5fd; color: #1e40af; }
   .bit.data { background: #f0fdf4; border-color: #86efac; color: #166534; }
 
-  /* Parity Calc */
   .parity-details-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
@@ -239,7 +234,6 @@
   .pc-desc { font-size: 11px; color: var(--muted); margin-bottom: 8px; }
   .pc-eq { font-size: 13px; font-family: monospace; background: #f3f4f6; padding: 4px 8px; border-radius: 4px; }
 
-  /* Inject Grid */
   .inject-grid {
     display: flex;
     flex-wrap: wrap;
@@ -272,7 +266,6 @@
   .ibit.flipped { background: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
   .ibit.corrected-state { background: #f3e8ff !important; border-color: #a855f7 !important; color: #6b21a8 !important; }
 
-  /* Table */
   .memory-table { width: 100%; border-collapse: collapse; font-size: 13px; }
   .memory-table th { text-align: left; padding: 12px; border-bottom: 2px solid var(--border); color: var(--muted); }
   .memory-table td { padding: 12px; border-bottom: 1px solid var(--border); }
@@ -289,7 +282,6 @@
   .bit-mini.p { background: #eff6ff; color: #1e40af; }
   .bit-mini.d { background: #f0fdf4; color: #166534; }
 
-  /* Info Boxes */
   .info-box {
     padding: 16px;
     border-radius: 4px;
@@ -615,7 +607,6 @@ function renderMemoryBits() {
     btn.className = `ibit ${correctedPositions.has(i) ? 'corrected-state' : flippedPositions.has(i) ? 'flipped' : isP ? 'p-normal' : 'd-normal'}`;
     btn.textContent = currentMemBits[i];
 
-    // Tıklama olayı şimdi güvenli bir şekilde çalışacak
     btn.onclick = () => {
       currentMemBits[i] ^= 1;
       flippedPositions.has(i) ? flippedPositions.delete(i) : flippedPositions.add(i);
