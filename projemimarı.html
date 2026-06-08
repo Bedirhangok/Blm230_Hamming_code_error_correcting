@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hamming ECC Simülatörü - Sade Versiyon</title>
+<style>
+  :root {
+    --bg: #f3f4f6;
+    --surface: #ffffff;
+    --border: #e5e7eb;
+    --border-hover: #d1d5db;
+    --accent: #2563eb;
+    --accent-dim: #eff6ff;
+    --parity: #3b82f6;
+    --data: #10b981;
+    --error: #ef4444;
+    --corrected: #8b5cf6;
+    --text: #1f2937;
+    --muted: #6b7280;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: monospace;
+    min-height: 100vh;
+    line-height: 1.5;
+  }
+
+  .container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 40px 20px;
+  }
+
+  /* Header */
+  header {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  .header-badge {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: bold;
+    color: var(--accent);
+    background: var(--accent-dim);
+    padding: 6px 12px;
+    border-radius: 4px;
+    margin-bottom: 12px;
+    border: 1px solid #bfdbfe;
+  }
+
+  h1 {
+    font-family: sans-serif;
+    font-size: 32px;
+    color: #111827;
+    margin-bottom: 8px;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  }
+
+  .card-title {
+    font-family: sans-serif;
+    font-size: 16px;
+    font-weight: bold;
+    color: #111827;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 12px;
+  }
+
+  .card-title .step {
+    background: var(--accent);
+    color: white;
+    width: 24px; height: 24px;
+    border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+  }
+
+  .card-title-actions {
+    margin-left: auto;
+  }
+
+  /* Controls */
+  .controls-row {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+    align-items: flex-end;
+  }
+
+  .control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+    min-width: 200px;
+  }
+
+  label {
+    font-size: 12px;
+    font-weight: bold;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  select, input[type="text"] {
+    background: #fff;
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: monospace;
+    font-size: 14px;
+    padding: 10px 12px;
+    border-radius: 4px;
+    outline: none;
+    width: 100%;
+  }
+
+  select:focus, input[type="text"]:focus {
+    border-color: var(--accent);
+  }
+
+  /* Buttons */
+  .btn {
+    font-family: sans-serif;
+    font-size: 13px;
+    font-weight: bold;
+    padding: 10px 20px;
+    border-radius: 4px;
+    border: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #1d4ed8; }
+  
+  .btn-secondary { background: #e5e7eb; color: #374151; }
+  .btn-secondary:hover { background: #d1d5db; }
+  
+  .btn-danger { background: #fee2e2; color: #dc2626; border: 1px solid #fca5a5; }
+  .btn-danger:hover { background: #fecaca; }
+  
+  .btn-success { background: #dcfce7; color: #16a34a; border: 1px solid #86efac; }
+  .btn-success:hover { background: #bbf7d0; }
+
+  .btn-sm { padding: 6px 12px; font-size: 12px; }
+  .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* Bits */
+  .bit-section {
+    margin: 20px 0;
+    padding: 16px;
+    background: #f9fafb;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+  }
+
+  .bit-label {
+    font-size: 13px;
+    font-weight: bold;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+
+  .bit-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .bit-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .bit-index {
+    font-size: 10px;
+    color: var(--muted);
+  }
+
+  .bit {
+    width: 36px; height: 36px;
+    border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    font-weight: bold;
+    border: 1px solid var(--border);
+    background: #fff;
+  }
+
+  .bit.parity { background: #eff6ff; border-color: #93c5fd; color: #1e40af; }
+  .bit.data { background: #f0fdf4; border-color: #86efac; color: #166534; }
+
+  /* Parity Calc */
+  .parity-details-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  .parity-calc-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 12px;
+  }
+
+  .pc-title { font-size: 12px; font-weight: bold; color: var(--accent); margin-bottom: 4px; }
+  .pc-desc { font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+  .pc-eq { font-size: 13px; font-family: monospace; background: #f3f4f6; padding: 4px 8px; border-radius: 4px; }
+
+  /* Inject Grid */
+  .inject-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 16px 0;
+    padding: 16px;
+    background: #f9fafb;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+  }
+
+  .ibit-wrap { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .ibit-pos { font-size: 10px; color: var(--muted); }
+  .ibit-tag { font-size: 9px; font-weight: bold; }
+  
+  .ibit {
+    width: 48px; height: 48px;
+    border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    font-weight: bold;
+    border: 2px solid var(--border);
+    background: #fff;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .ibit.p-normal { background: #eff6ff; border-color: #bfdbfe; color: #1e40af; }
+  .ibit.d-normal { background: #f0fdf4; border-color: #bbf7d0; color: #166534; }
+  .ibit.flipped { background: #fee2e2 !important; border-color: #ef4444 !important; color: #b91c1c !important; }
+  .ibit.corrected-state { background: #f3e8ff !important; border-color: #a855f7 !important; color: #6b21a8 !important; }
+
+  /* Table */
+  .memory-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .memory-table th { text-align: left; padding: 12px; border-bottom: 2px solid var(--border); color: var(--muted); }
+  .memory-table td { padding: 12px; border-bottom: 1px solid var(--border); }
+  .memory-table tr { cursor: pointer; }
+  .memory-table tr:hover td { background: #f9fafb; }
+  .memory-table tr.selected td { background: var(--accent-dim); }
+  
+  .bits-compact { display: flex; flex-wrap: wrap; gap: 2px; }
+  .bit-mini {
+    width: 16px; height: 16px; font-size: 10px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 2px; border: 1px solid var(--border);
+  }
+  .bit-mini.p { background: #eff6ff; color: #1e40af; }
+  .bit-mini.d { background: #f0fdf4; color: #166534; }
+
+  /* Info Boxes */
+  .info-box {
+    padding: 16px;
+    border-radius: 4px;
+    margin: 16px 0;
+    font-size: 13px;
+    border-left: 4px solid var(--border);
+    background: #f9fafb;
+  }
+  .info-box.accent { border-color: var(--accent); background: var(--accent-dim); color: #1e3a8a; }
+  .info-box.error { border-color: var(--error); background: #fef2f2; color: #991b1b; }
+  .info-box.success { border-color: var(--data); background: #f0fdf4; color: #166534; }
+  .info-box.purple { border-color: var(--corrected); background: #faf5ff; color: #581c87; }
+
+  .highlight { font-weight: bold; color: #000; }
+  
+  details summary { padding: 12px; background: #f3f4f6; cursor: pointer; font-weight: bold; font-size: 13px; border-radius: 4px; }
+  .details-content { padding: 12px; border: 1px solid #f3f4f6; }
+
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="header-badge">BLM230 · Bilgisayar Mimarisi</div>
+    <h1>Hamming ECC Simülatörü</h1>
+    <p class="subtitle">Error-Correcting Code · Tek Bit Hata Tespiti & Düzeltme</p>
+  </header>
+
+  <div class="card">
+    <div class="card-title"><span class="step">1</span> Veri Girişi & Kodlama</div>
+
+    <div class="info-box accent">
+      <div style="font-size: 14px; font-weight: bold; margin-bottom: 6px;">ℹ️ Hamming Kodlama Mantığı</div>
+      Sistem, orijinal verimizin arasına ekstra <b>'Parite (Parity)'</b> bitleri yerleştirerek çalışır. Kaç tane parite biti ekleyeceğimizi 
+      <span style="background: #fff; padding: 2px 6px; border-radius: 4px; border: 1px solid #bfdbfe; font-family: monospace;">2<sup>r</sup> ≥ m + r + 1</span> 
+      formülü ile hesaplıyoruz. Burada <b>m</b> veri bitlerini, <b>r</b> ise parite bitlerini temsil ediyor.<br><br>
+      Parite bitleri her zaman <b>2'nin kuvvetleri olan pozisyonlara</b> (1, 2, 4, 8, 16. bitlere) yerleşir. Geriye kalan pozisyonlara ise orijinal verimiz dizilir.
+    </div>
+
+    <div class="controls-row">
+      <div class="control-group" style="max-width:200px;">
+        <label>Bit Uzunluğu</label>
+        <select id="bitLength" onchange="onBitLengthChange()">
+          <option value="8">8 bit (1 Byte)</option>
+          <option value="16" selected>16 bit (2 Byte)</option>
+          <option value="32">32 bit (4 Byte)</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label>İkili Veri (Data Bits)</label>
+        <input type="text" id="dataInput" placeholder="örn: 1011 0010 1100 1010" oninput="onDataInput()">
+      </div>
+      <div class="control-group" style="flex: 0 0 auto;">
+        <button class="btn btn-secondary" style="height: 40px;" onclick="generateRandomData()">Rastgele Üret</button>
+      </div>
+    </div>
+
+    <div id="inputError" class="info-box error" style="display:none;"></div>
+
+    <div id="encodedSection" style="display:none;">
+      <div class="bit-section">
+        <div class="bit-label">Kodlanmış Hamming Kelimesi (Bit Pozisyonları 1→n)</div>
+        <div id="encodedBits" class="bit-row"></div>
+        <div style="display:flex; gap: 16px; margin-top:12px; font-size:12px; color:var(--muted);">
+          <div><b style="color:#2563eb;">■</b> Parite Biti (P)</div>
+          <div><b style="color:#10b981;">■</b> Veri Biti (D)</div>
+        </div>
+      </div>
+
+      <div id="parityInfo" class="info-box"></div>
+
+      <details>
+        <summary>Parite Hesaplama Detaylarını Göster</summary>
+        <div class="details-content" id="parityDetailsContent"></div>
+      </details>
+
+      <div style="margin-top:20px;">
+        <button class="btn btn-primary" onclick="writeToMemory()">Belleğe Yaz (Kaydet)</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <span class="step">2</span> Bellek Kayıtları
+      <div class="card-title-actions">
+        <button class="btn btn-danger btn-sm" onclick="clearMemory()">Belleği Temizle</button>
+      </div>
+    </div>
+    
+    <div style="font-size: 12px; color: var(--muted); margin-bottom: 12px;">
+      💡 Hata enjeksiyonu ve simülasyonu başlatmak için tablodan bir kaydın üzerine tıklayınız.
+    </div>
+    
+    <div id="memoryContent">
+      <div style="text-align:center; padding:20px; color:var(--muted); background:#f9fafb; border:1px solid var(--border);">Bellek boş. Veri kodlayıp belleğe yazın.</div>
+    </div>
+  </div>
+
+  <div class="card" id="errorCard" style="display:none;">
+    <div class="card-title"><span class="step">3</span> Hata Enjeksiyonu & Sendrom Analizi</div>
+
+    <div class="info-box" style="margin-bottom:16px;">
+      İncelenen Adres: <b id="selectedAddr"></b><br>
+      Aşağıdaki bitlere tıklayarak değerlerini değiştirebilir (hata enjekte edebilir) ve simülatörün tepkisini test edebilirsiniz.
+    </div>
+
+    <div id="errorCounter" style="display:inline-block; background:#f3f4f6; padding:6px 12px; border-radius:4px; font-size:12px; margin-bottom:8px;">
+      Enjekte edilen hata: <b id="errorCountNum">0</b> bit
+    </div>
+
+    <div class="bit-label" style="margin-top:12px;">Bellekteki Hamming Kelimesi</div>
+    <div id="memoryBits" class="inject-grid"></div>
+
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="computeSyndrome()">Sendromu Hesapla (Hata Kontrolü)</button>
+      <button class="btn btn-success" onclick="correctError()" id="correctBtn" style="display:none;">Hatayı Düzelt</button>
+      <button class="btn btn-secondary" onclick="resetMemoryBits()">Geri Al</button>
+    </div>
+
+    <div id="syndromeResult" style="display:none; margin-top:24px; padding-top:20px; border-top:1px solid var(--border);">
+      <div class="bit-label">Sendrom Bitleri (S)</div>
+      <div id="syndromeBits" style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:16px;"></div>
+      <div id="syndromeInfo"></div>
+    </div>
+
+    <div id="correctionResult" style="display:none; margin-top:16px;"></div>
+  </div>
+
+</div>
+
+<script>
+function numParityBits(m) {
+  let r = 0;
+  while ((1 << r) < m + r + 1) r++;
+  return r;
+}
+
+function encode(dataBits) {
+  const m = dataBits.length;
+  const r = numParityBits(m);
+  const n = m + r;
+  const codeword = new Array(n + 1).fill(0);
+
+  let di = 0;
+  for (let i = 1; i <= n; i++) {
+    if ((i & (i - 1)) !== 0) codeword[i] = parseInt(dataBits[di++]);
+  }
+
+  for (let p = 0; p < r; p++) {
+    const pos = 1 << p;
+    let xorSum = 0;
+    for (let i = 1; i <= n; i++) {
+      if (i & pos) xorSum ^= codeword[i];
+    }
+    codeword[pos] = xorSum;
+  }
+  return { codeword, n, r, m };
+}
+
+function computeSyndromeFrom(codeword, n, r) {
+  const syndrome = new Array(r).fill(0);
+  for (let p = 0; p < r; p++) {
+    const pos = 1 << p;
+    let xorSum = 0;
+    for (let i = 1; i <= n; i++) {
+      if (i & pos) xorSum ^= codeword[i];
+    }
+    syndrome[p] = xorSum;
+  }
+  return syndrome;
+}
+
+function syndromeToErrorPos(syndrome) {
+  return syndrome.reduce((acc, bit, i) => acc + bit * (1 << i), 0);
+}
+
+let memory = []; 
+let selectedIdx = null;
+let currentMemBits = null; 
+let flippedPositions = new Set();
+let correctedPositions = new Set();
+
+function isParityPos(pos) { return pos > 0 && (pos & (pos - 1)) === 0; }
+function formatBinaryString(str) {
+  const raw = str.replace(/[^01]/g, '');
+  return raw.match(/.{1,4}/g)?.join(' ') || raw;
+}
+
+function generateRandomData() {
+  const len = parseInt(document.getElementById('bitLength').value);
+  let randomBits = '';
+  for(let i=0; i<len; i++) randomBits += Math.random() > 0.5 ? '1' : '0';
+  document.getElementById('dataInput').value = formatBinaryString(randomBits);
+  onDataInput();
+}
+
+function onBitLengthChange() {
+  document.getElementById('dataInput').value = '';
+  document.getElementById('encodedSection').style.display = 'none';
+  document.getElementById('inputError').style.display = 'none';
+}
+
+function onDataInput() {
+  const len = parseInt(document.getElementById('bitLength').value);
+  const inputEl = document.getElementById('dataInput');
+  inputEl.value = formatBinaryString(inputEl.value);
+  const rawVal = inputEl.value.replace(/\s+/g, '');
+  const errEl = document.getElementById('inputError');
+  const encSec = document.getElementById('encodedSection');
+
+  if (rawVal.length === 0) { errEl.style.display = 'none'; encSec.style.display = 'none'; return; }
+  if (rawVal.length !== len) {
+    errEl.style.display = 'block';
+    errEl.textContent = `Lütfen tam ${len} bit girin. (Şu an: ${rawVal.length})`;
+    encSec.style.display = 'none'; return;
+  }
+  errEl.style.display = 'none';
+  renderEncoded(rawVal);
+  encSec.style.display = 'block';
+}
+
+function generateParityDetailsHTML(codeword, n, r) {
+  let html = '<div class="parity-details-grid">';
+  for (let p = 0; p < r; p++) {
+    const pos = 1 << p;
+    let covered = [], equation = [];
+    for (let i = 1; i <= n; i++) {
+      if (i !== pos && (i & pos)) { covered.push(i); equation.push(codeword[i]); }
+    }
+    html += `<div class="parity-calc-card">
+       <div class="pc-title">P${pos} Hesaplaması</div>
+       <div class="pc-desc">D bitleri: ${covered.join(', ')}</div>
+       <div class="pc-eq">${equation.join(' ⊕ ')} = <strong>${codeword[pos]}</strong></div>
+    </div>`;
+  }
+  return html + '</div>';
+}
+
+function renderEncoded(dataBits) {
+  const { codeword, n, r } = encode(dataBits);
+  const container = document.getElementById('encodedBits');
+  container.innerHTML = '';
+
+  for (let i = 1; i <= n; i++) {
+    const type = isParityPos(i) ? 'parity' : 'data';
+    container.innerHTML += `
+      <div class="bit-wrapper">
+        <div class="bit-index">${i}</div>
+        <div class="bit ${type}">${codeword[i]}</div>
+      </div>`;
+  }
+
+  const pPositions = [];
+  for (let p = 0; p < r; p++) pPositions.push(1 << p);
+  document.getElementById('parityInfo').innerHTML =
+    `<b>Özet:</b> ${dataBits.length} veri biti için ${r} parite biti eklendi. Toplam ${n} bit.<br>
+     P bitlerinin pozisyonları: ${pPositions.join(', ')}`;
+  document.getElementById('parityDetailsContent').innerHTML = generateParityDetailsHTML(codeword, n, r);
+}
+
+function writeToMemory() {
+  const rawData = document.getElementById('dataInput').value.replace(/\s+/g, '');
+  const len = parseInt(document.getElementById('bitLength').value);
+  if (rawData.length !== len) return;
+  const { codeword, n, r, m } = encode(rawData);
+  const addr = `0x${(memory.length + 1).toString(16).padStart(4, '0').toUpperCase()}`;
+  memory.push({ addr, codeword: [...codeword], original: [...codeword], n, r, m, dataBits: rawData, formattedData: formatBinaryString(rawData) });
+  renderMemory();
+}
+
+function clearMemory() {
+  if(memory.length === 0) return;
+  if(confirm("Tüm kayıtlar silinecek. Onaylıyor musunuz?")) {
+    memory = []; selectedIdx = null; document.getElementById('errorCard').style.display = 'none'; renderMemory();
+  }
+}
+
+function renderMemory() {
+  const el = document.getElementById('memoryContent');
+  if (memory.length === 0) {
+    el.innerHTML = '<div style="text-align:center; padding:20px; color:#6b7280; background:#f9fafb; border:1px solid #e5e7eb;">Bellek boş.</div>'; return;
+  }
+  let html = `<table class="memory-table"><thead><tr><th>Adres</th><th>Orijinal Veri</th><th>Hamming Kelimesi</th><th>Boyut</th></tr></thead><tbody>`;
+  memory.forEach((entry, i) => {
+    html += `<tr class="${selectedIdx === i ? 'selected' : ''}" onclick="selectMemoryEntry(${i})">
+      <td><b>${entry.addr}</b></td><td>${entry.formattedData}</td>
+      <td><div class="bits-compact">${entry.codeword.slice(1).map((b, idx) => `<div class="bit-mini ${isParityPos(idx+1) ? 'p' : 'd'}">${b}</div>`).join('')}</div></td>
+      <td>${entry.n} bit</td></tr>`;
+  });
+  el.innerHTML = html + '</tbody></table>';
+}
+
+function selectMemoryEntry(i) {
+  selectedIdx = i; renderMemory();
+  const entry = memory[i];
+  currentMemBits = [...entry.codeword]; 
+  flippedPositions.clear(); correctedPositions.clear();
+  document.getElementById('selectedAddr').textContent = entry.addr;
+  document.getElementById('errorCard').style.display = 'block';
+  document.getElementById('syndromeResult').style.display = 'none';
+  document.getElementById('correctionResult').style.display = 'none';
+  document.getElementById('correctBtn').style.display = 'none';
+  renderMemoryBits();
+}
+
+function renderMemoryBits() {
+  const container = document.getElementById('memoryBits');
+  container.innerHTML = '';
+  const entry = memory[selectedIdx];
+
+  for (let i = 1; i <= entry.n; i++) {
+    const isP = isParityPos(i);
+    const wrap = document.createElement('div');
+    wrap.className = 'ibit-wrap';
+
+    const posEl = document.createElement('div');
+    posEl.className = 'ibit-pos';
+    posEl.textContent = `Bit ${i}`;
+
+    const btn = document.createElement('div');
+    btn.className = `ibit ${correctedPositions.has(i) ? 'corrected-state' : flippedPositions.has(i) ? 'flipped' : isP ? 'p-normal' : 'd-normal'}`;
+    btn.textContent = currentMemBits[i];
+
+    // Tıklama olayı şimdi güvenli bir şekilde çalışacak
+    btn.onclick = () => {
+      currentMemBits[i] ^= 1;
+      flippedPositions.has(i) ? flippedPositions.delete(i) : flippedPositions.add(i);
+      document.getElementById('syndromeResult').style.display = 'none';
+      document.getElementById('correctionResult').style.display = 'none';
+      document.getElementById('correctBtn').style.display = 'none';
+      correctedPositions.clear();
+      renderMemoryBits();
+    };
+
+    const tagEl = document.createElement('div');
+    tagEl.className = 'ibit-tag';
+    tagEl.style.color = isP ? '#2563eb' : '#16a34a';
+    tagEl.textContent = isP ? 'PARİTE' : 'VERİ';
+
+    wrap.appendChild(posEl);
+    wrap.appendChild(btn);
+    wrap.appendChild(tagEl);
+    container.appendChild(wrap);
+  }
+
+  const count = flippedPositions.size;
+  document.getElementById('errorCountNum').textContent = count;
+  document.getElementById('errorCounter').style.background = count > 0 ? '#fee2e2' : '#f3f4f6';
+  document.getElementById('errorCounter').style.color = count > 0 ? '#b91c1c' : '#374151';
+}
+
+function resetMemoryBits() {
+  currentMemBits = [...memory[selectedIdx].original];
+  flippedPositions.clear(); correctedPositions.clear();
+  document.getElementById('syndromeResult').style.display = 'none';
+  document.getElementById('correctionResult').style.display = 'none';
+  document.getElementById('correctBtn').style.display = 'none';
+  renderMemoryBits();
+}
+
+function computeSyndrome() {
+  const entry = memory[selectedIdx];
+  const syndrome = computeSyndromeFrom(currentMemBits, entry.n, entry.r);
+  const errorPos = syndromeToErrorPos(syndrome);
+  const synBitsEl = document.getElementById('syndromeBits');
+  synBitsEl.innerHTML = '';
+
+  syndrome.forEach((b, i) => {
+    synBitsEl.innerHTML += `<div style="width:36px; height:36px; border-radius:4px; display:flex; align-items:center; justify-content:center; font-weight:bold; background:${b===1 ? '#fee2e2' : '#f3f4f6'}; border:1px solid ${b===1 ? '#f87171' : '#e5e7eb'}; color:${b===1 ? '#dc2626' : '#6b7280'}; position:relative;">
+      <span style="font-size:10px; position:absolute; top:-16px;">S${i}</span>${b}</div>`;
+  });
+
+  synBitsEl.innerHTML += `<div style="font-weight:bold; background:#f3f4f6; padding:8px 12px; border-radius:4px; margin-left:8px;">Onluk: <span style="color:${errorPos===0 ? '#16a34a' : '#dc2626'}">${errorPos}</span></div>`;
+
+  const infoEl = document.getElementById('syndromeInfo');
+  if (errorPos === 0) {
+    infoEl.innerHTML = `<div class="info-box success"><b>Durum:</b> Hata Yok. Veri bütünlüğü sağlam.</div>`;
+    document.getElementById('correctBtn').style.display = 'none';
+  } else if (errorPos <= entry.n) {
+    infoEl.innerHTML = `<div class="info-box error"><b>Hata Tespit Edildi!</b> Sendrom = ${errorPos}. Bellekteki <b>${errorPos}. bit</b> bozulmuş.</div>`;
+    document.getElementById('correctBtn').style.display = 'inline-flex';
+  } else {
+    infoEl.innerHTML = `<div class="info-box error"><b>Çoklu Hata:</b> Sendrom = ${errorPos}. Çoklu bit hatası tespit edildi, düzeltilemez.</div>`;
+    document.getElementById('correctBtn').style.display = 'none';
+  }
+  document.getElementById('syndromeResult').style.display = 'block';
+}
+
+function correctError() {
+  const entry = memory[selectedIdx];
+  const errorPos = syndromeToErrorPos(computeSyndromeFrom(currentMemBits, entry.n, entry.r));
+  if (errorPos === 0 || errorPos > entry.n) return;
+
+  const oldBit = currentMemBits[errorPos];
+  currentMemBits[errorPos] ^= 1;
+  flippedPositions.delete(errorPos); correctedPositions.add(errorPos);
+
+  const extracted = [];
+  for (let i = 1; i <= entry.n; i++) if (!isParityPos(i)) extracted.push(currentMemBits[i]);
+  const extractedRaw = extracted.join('');
+
+  renderMemoryBits();
+  document.getElementById('correctBtn').style.display = 'none';
+
+  document.getElementById('correctionResult').innerHTML = `
+    <div class="info-box purple">
+      <b>✦ Başarıyla Düzeltildi:</b> Hatalı olan ${errorPos}. bit (${oldBit} → ${currentMemBits[errorPos]}) olarak tersine çevrildi.<br><br>
+      <b>Kurtarılan İkili Veri:</b> ${formatBinaryString(extractedRaw)}<br>
+      <span style="font-size:11px; color:#6b7280;">Orijinal Veri: ${entry.formattedData}</span>
+    </div>`;
+  document.getElementById('correctionResult').style.display = 'block';
+}
+
+onBitLengthChange();
+generateRandomData();
+</script>
+</body>
+</html>
